@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online Store Requirement Form</title>
+<meta name="claude:search" content="A simple Hinglish questionnaire for planning an online store. The person picks answers in tap-friendly boxes and then sends them as a text message on WhatsApp.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#fff0f6 radial-gradient(#ffd3e6 2px,transparent 2px) 0 0/26px 26px;color:#5a1f3d;font:17px/1.5 'Baloo 2',system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:18px 14px 48px}
+header{text-align:center;background:#fff;border:3px solid #ffc2dc;border-radius:28px;padding:18px;margin-bottom:12px}
+h1{margin:4px 0;font-size:1.6rem;color:#d6336c;line-height:1.25}
+p{margin:4px 0}
+.bar{position:sticky;top:0;z-index:2;background:#fff0f6;padding:8px 12px;border-radius:18px;text-align:center;font-weight:700;margin-bottom:12px}
+.track{height:12px;background:#ffd6e8;border-radius:20px;overflow:hidden}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#ff8fc0,#e64980);transition:width .3s}
+fieldset{background:#fff;border:3px solid #ffc2dc;border-radius:26px;padding:16px;margin:0 0 16px;min-width:0}
+legend{float:left;width:100%;font-weight:700;font-size:1.15rem;padding:0;margin-bottom:8px;color:#c2255c}
+legend+*{clear:both}
+.help{background:#fff4f9;border-radius:16px;padding:10px 12px;font-size:.98rem;margin-bottom:6px}
+.opt{display:flex;gap:12px;align-items:center;border:2px solid #ffd6e8;border-radius:20px;padding:12px 14px;margin-top:10px;cursor:pointer}
+.opt input{width:22px;height:22px;margin:0;flex:none;accent-color:#e64980}
+.opt small{display:block;color:#9c5a78;font-size:.9rem}
+.opt:has(input:checked){border-color:#e64980;background:#ffe3ef}
+#pending,#done{text-align:center;background:#fff;border:3px dashed #ff9cc5;border-radius:26px;padding:16px}
+.wa{display:block;margin-top:10px;background:#e64980;color:#fff;border-radius:40px;padding:15px;font-weight:700;font-size:1.15rem;text-decoration:none}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Store Requirement Form</h1>
+    <p>Har sawal mein ek option chunein. Aakhir mein jawab WhatsApp par bhej dein.</p>
+  </header>
+  <div class="bar">
+    <div id="count" aria-live="polite"></div>
+    <div class="track"><div id="fill"></div></div>
+  </div>
+  <form id="form"></form>
+  <div id="pending"></div>
+  <div id="done" hidden>
+    <p><b>Sabhi sawal poore ho gaye.</b></p>
+    <p>Neeche button dabayein, phir WhatsApp mein <b>Send</b> dabayein.</p>
+    <a class="wa" id="send" target="_blank" rel="noopener">WhatsApp par bhejein</a>
+  </div>
+</main>
+<script>
+const NUM='919239529167';
+const Q=[
+ ['Har product ke saath kya-kya dikhana hai?','Stock: kitne stickers ya packs bache hain.<br>Variants: ek hi design ke alag size ya finish.',
+  [['Naam, price, description, photo'],['Naam, price, description, photo, stock','Khatam hone par “Out of stock” dikha sakte hain'],['Naam, price, description, photo, stock, variants','Alag size ya finish wale stickers ke liye']]],
+ ['Kya ek product ke alag-alag variants honge?','Jaise ek hi sticker design alag size mein, ya matte aur glossy finish mein.',
+  [['Haan'],['Nahi'],['Abhi confirm nahi']]],
+ ['Kya products par discount dena hai?','Jaise “10% off” (percentage) ya “₹50 kam” (fixed).',
+  [['Haan, percentage aur fixed dono'],['Sirf fixed discount','Jaise ₹50 off'],['Nahi']]],
+ ['Kya tyohaar / season wale collections chahiye?','Jaise website par “Eid Special” naam ka alag section.',
+  [['Haan, Ramadan, Eid wagairah'],['Nahi'],['Admin khud collections bana sake','Aap jab chahein naya section bana payenge']]],
+ ['Customer ko account banana padega?','Account ka matlab login banana. Guest checkout matlab bina account ke order karna.',
+  [['Login / signup zaroori','Order se pehle account banana hoga'],['Guest checkout + optional login','Customer ki marzi, account banaye ya nahi'],['Sirf guest checkout','Account ka option hi nahi']]],
+ ['Orders ko kaise manage karna hai?','Order status: Packed, Shipped, Delivered. Admin panel aapka private page hai.',
+  [['Admin panel se status update','Aap khud status badlenge'],['Automatic + manual status','Kuch status apne aap, kuch aap badlenge'],['Abhi decide nahi']]]
+];
+const $=id=>document.getElementById(id);
+const form=$('form');
+Q.forEach(([t,h,opts],i)=>{
+  const f=document.createElement('fieldset');
+  f.id='q'+i;
+  f.innerHTML=`<legend>${i+1}. ${t}</legend><div class="help">${h}</div>`+
+    opts.map(([o,s])=>`<label class="opt"><input type="radio" name="q${i}" value="${o}"><span>${o}${s?`<small>${s}</small>`:''}</span></label>`).join('');
+  form.appendChild(f);
+});
+const pick=i=>{const c=form.querySelector(`input[name=q${i}]:checked`);return c?c.value:''};
+function state(){return{a:Q.map((_,i)=>pick(i))}}
+function message(){
+  let m='*Online Store Requirement Form*\n';
+  Q.forEach((q,i)=>m+=`\n*Sawal ${i+1}:* ${q[0]}\n*Jawab:* ${pick(i)}\n`);
+  return m;
+}
+function update(){
+  const left=Q.map((_,i)=>i+1).filter(n=>!pick(n-1));
+  const n=Q.length-left.length;
+  $('count').textContent=`${n} / ${Q.length} sawal ho gaye`;
+  $('fill').style.width=(n/Q.length*100)+'%';
+  $('done').hidden=left.length>0;
+  $('pending').hidden=!left.length;
+  $('pending').textContent='Abhi ye sawal baaki hain: '+left.join(', ')+'. Inhe bharne ke baad WhatsApp button aayega.';
+  if(!left.length){
+    const m=message();
+    $('send').href=`https://wa.me/${NUM}?text=${encodeURIComponent(m)}`;
+  }
+  try{localStorage.setItem('store-form',JSON.stringify(state()))}catch(e){}
+}
+function restore(s){
+  if(!s||!s.a)return;
+  s.a.forEach((v,i)=>form.querySelectorAll(`input[name=q${i}]`).forEach(r=>{if(r.value===v)r.checked=true}));
+}
+function start(hot){
+  let s=hot&&hot.a?hot:null;
+  if(!s){try{s=JSON.parse(localStorage.getItem('store-form'))}catch(e){}}
+  restore(s);update();
+}
+form.addEventListener('submit',e=>e.preventDefault());
+document.addEventListener('input',update);
+document.addEventListener('change',update);
+window.claude?.hot?.snapshot(()=>state());
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
